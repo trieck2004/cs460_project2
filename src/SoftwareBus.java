@@ -1,13 +1,16 @@
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ConcurrentHashMap.KeySetView;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class SoftwareBus {
     // Class for the software bus for project 2
     //TODO: Probably need to make these thread safe because multiple devices will be connected.
     //TODO: Add functionality of multiple buses connected over routers.
 
-    private int nextId = 0;
-    private final Map<Integer, LinkedList<Message>> idAndMsg =  new HashMap<Integer, LinkedList<Message>>();
-    private final Map<Record, LinkedList<Integer>> topicAndSubscribers = new HashMap<>();
+    private final Map<UUID, List<Message>> idAndMsg =  new ConcurrentHashMap<>();
+    private final Map<Record, Set<UUID>> topicAndSubscribers = new ConcurrentHashMap<>();
 
     /**
      * Creates a stand alone SoftwareBus not connected to any routers
@@ -26,9 +29,10 @@ public class SoftwareBus {
      * Register as a subsystem connected to this software bus. Returns your corresponding id.
      * @return int id
      */
-    public int register(){
-        idAndMsg.put(nextId, new LinkedList<>());
-        return nextId++;
+    public UUID register(){
+        UUID unique_id = UUID.randomUUID();
+        idAndMsg.put(unique_id, new CopyOnWriteArrayList<>());
+        return unique_id;
     }
 
     /**
@@ -38,15 +42,16 @@ public class SoftwareBus {
      * @param topic String - topic you are subscribing to
      * @param subtopic int - subtopic you are subscribing to
      */
-    public void subscribe(int id, String topic, int subtopic){
+    public void subscribe(UUID id, String topic, int subtopic){
         Identifier ident = new Identifier(topic, subtopic);
-        if (topicAndSubscribers.containsKey(ident)) {
-            topicAndSubscribers.get(ident).add(id);
-        } else {
-            LinkedList<Integer> list = new  LinkedList<>();
-            list.add(id);
-            topicAndSubscribers.put(ident, list);
-        }
+        /*
+        if the ident (topic and subtopic) is not already in the set, make a new set and add it to the hashmap with ident
+        as the key, finally return the set mapped to ident. Else just return the set mapped to ident. Then add
+        id(subscriber) to the set.
+        Written this way to make it thread safe.
+         */
+
+        topicAndSubscribers.computeIfAbsent(ident, key -> ConcurrentHashMap.newKeySet()).add(id);
     }
 
     /**
@@ -54,11 +59,11 @@ public class SoftwareBus {
      * @param id int - id of publisher
      * @param message - message being sent to subscribers
      */
-    public void publish(int id, Message message){
+    public void publish(UUID id, Message message){
         Identifier ident = new Identifier(message.topic(),  message.subtopic());
         if(topicAndSubscribers.containsKey(ident)){
-            LinkedList<Integer> list = topicAndSubscribers.get(ident);
-            for(Integer i : list){
+            Set<UUID> set = topicAndSubscribers.get(ident);
+            for(UUID i : set){
                 if(i!=id){
                     idAndMsg.get(i).add(message);
                 }
@@ -74,8 +79,8 @@ public class SoftwareBus {
      * @param subtopic int - subtopic of message to get
      * @return Message of found.
      */
-    public Message getMsg(int id, String topic, int subtopic){
-        LinkedList<Message> list = idAndMsg.get(id);
+    public Message getMsg(UUID id, String topic, int subtopic){
+        List<Message> list = idAndMsg.get(id);
         for(Message s : list){
             if(s.topic().equals(topic) && s.subtopic() == subtopic){
                 list.remove(s);
