@@ -120,9 +120,9 @@ public class TestHarness {
         // Subscribe elevator1 to 'fire', subtopic 1
         System.out.println("************ Testing filtering between subtopics ************");
         bus.subscribe(elevator1, "fire", 1);
-        bus.publish(buildingController, new Message("fire", 0, "test"));
+        bus.publish(buildingController, new Message("fire", 1, "test"));
         test("Subtopics are filtered separately", bus.getMsg(elevator1, "fire",
-                1) == null && bus.getMsg(elevator1, "fire", 2) != null);
+                2) == null && bus.getMsg(elevator1, "fire", 1) != null);
     }
 
 
