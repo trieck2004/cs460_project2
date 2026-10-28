@@ -10,7 +10,7 @@ public class SoftwareBus {
     //TODO: Add functionality of multiple buses connected over routers.
 
     private final Map<UUID, List<Message>> idAndMsg =  new ConcurrentHashMap<>();
-    private final Map<Record, Set<UUID>> topicAndSubscribers = new ConcurrentHashMap<>();
+    private final Map<Identifier, Set<UUID>> topicAndSubscribers = new ConcurrentHashMap<>();
 
     /**
      * Creates a stand alone SoftwareBus not connected to any routers
@@ -36,8 +36,8 @@ public class SoftwareBus {
     }
 
     /**
-     * Subscribe to a given topic and subtopic. When a subsytem publishes with that given topic
-     * and subtopic a message will be added to the corrosponging queue of the given id.
+     * Subscribe to a given topic and subtopic. When a subsystem publishes with that given topic
+     * and subtopic a message will be added to the corresponding queue of the given id.
      * @param id int - id of who is subscribing
      * @param topic String - topic you are subscribing to
      * @param subtopic int - subtopic you are subscribing to
