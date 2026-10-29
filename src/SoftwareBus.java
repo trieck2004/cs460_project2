@@ -60,13 +60,15 @@ public class SoftwareBus {
      * @param message - message being sent to subscribers
      */
     public void publish(UUID id, Message message){
+        if(!idAndMsg.containsKey(id)){
+            System.out.println("Id: " + id + " not registered");
+            return;
+        }
         Identifier ident = new Identifier(message.topic(),  message.subtopic());
         if(topicAndSubscribers.containsKey(ident)){
             Set<UUID> set = topicAndSubscribers.get(ident);
             for(UUID i : set){
-                if(i!=id){
-                    idAndMsg.get(i).add(message);
-                }
+                idAndMsg.get(i).add(message);
             }
         }
     }
