@@ -42,7 +42,7 @@ public class SoftwareBus {
      * @param topic String - topic you are subscribing to
      * @param subtopic int - subtopic you are subscribing to
      */
-    public void subscribe(UUID id, String topic, int subtopic){
+    public void subscribe(UUID id, int topic, int subtopic){
         Identifier ident = new Identifier(topic, subtopic);
         /*
         if the ident (topic and subtopic) is not already in the set, make a new set and add it to the hashmap with ident
@@ -79,10 +79,10 @@ public class SoftwareBus {
      * @param subtopic int - subtopic of message to get
      * @return Message of found.
      */
-    public Message getMsg(UUID id, String topic, int subtopic){
+    public Message getMsg(UUID id, int topic, int subtopic){
         List<Message> list = idAndMsg.get(id);
         for(Message s : list){
-            if(s.topic().equals(topic) && s.subtopic() == subtopic){
+            if(s.topic() == (topic) && s.subtopic() == subtopic){
                 list.remove(s);
                 return s;
             }
@@ -90,5 +90,5 @@ public class SoftwareBus {
         return null;
     }
 
-    private record Identifier(String topic, int subtopic){}
+    private record Identifier(int topic, int subtopic){}
 }

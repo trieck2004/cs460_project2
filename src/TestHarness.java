@@ -51,34 +51,34 @@ public class TestHarness {
     private static void testSubscribedMessages(SoftwareBus bus, UUID elevator1, UUID elevator2, UUID buildingController) {
         // Subscribe elevator1 and elevator2 to fire topic
         System.out.println("************ Testing Turning Fire 'on' ************");
-        bus.subscribe(elevator1, "fire", 0);
-        bus.subscribe(elevator2, "fire", 0);
+        bus.subscribe(elevator1, 911, 0);
+        bus.subscribe(elevator2, 911, 0);
 
         // Publish message to fire topic and get message using elevator UUID's
-        bus.publish(buildingController, new Message("fire", 0, "on"));
-        Message fire1 = bus.getMsg(elevator1, "fire", 0);
-        Message fire2 = bus.getMsg(elevator2, "fire", 0);
+        bus.publish(buildingController, new Message(911, 0, 1));
+        Message fire1 = bus.getMsg(elevator1, 911, 0);
+        Message fire2 = bus.getMsg(elevator2, 911, 0);
 
         // Confirm first message was received
-        test("Fire message reaches Elevator 1", fire1 != null && fire1.message().equals("on"));
-        test("Fire message reaches Elevator 2", fire2 != null && fire2.message().equals("on"));
+        test("Fire message reaches Elevator 1", fire1 != null && fire1.body() == 1);
+        test("Fire message reaches Elevator 2", fire2 != null && fire2.body() == 1);
 
 
         // Publish new message to fire topic to reset, and get message again
         System.out.println("************ Testing Turning Fire 'reset' ************");
-        bus.publish(buildingController, new Message("fire", 0, "reset"));
-        Message elevator1Reset = bus.getMsg(elevator1, "fire", 0);
-        Message elevator2Reset = bus.getMsg(elevator2, "fire", 0);
+        bus.publish(buildingController, new Message(911, 0, 0));
+        Message elevator1Reset = bus.getMsg(elevator1, 911, 0);
+        Message elevator2Reset = bus.getMsg(elevator2, 911, 0);
 
         // Confirm 'on' messages were deleted and it is now 'reset'.
         test("Elevator 1 retrieves its own queued message",
-                elevator1Reset != null && elevator1Reset.message().equals("reset"));
+                elevator1Reset != null && elevator1Reset.body() == 0);
         test("Elevator 2 independently retrieves its own queued message",
-                elevator2Reset != null && elevator2Reset.message().equals("reset"));
+                elevator2Reset != null && elevator2Reset.body() == 0);
 
         // Test Empty queue (should return null)
         System.out.println("************ Testing Empty Queue ************");
-        test("Empty queue returns null", bus.getMsg(elevator1, "fire", 0) == null);
+        test("Empty queue returns null", bus.getMsg(elevator1, 911, 0) == null);
     }
 
 
@@ -94,17 +94,17 @@ public class TestHarness {
     private static void testFilteringTopics(SoftwareBus bus, UUID elevator1, UUID buildingController) {
         System.out.println("************ Testing filtering between topics ************");
         // Subscribe elevator1 to a topic (elevator_status), then publish message to another topic (fire)
-        bus.subscribe(elevator1, "elevator_status", 0);
-        bus.publish(buildingController, new Message("fire", 0, "on"));
+        bus.subscribe(elevator1, 411, 0); // topic 411 = elevator status
+        bus.publish(buildingController, new Message(911, 0, 1));
 
         // Get message from elevator_status to confirm no messages have been placed yet
-        Message wrongTopic = bus.getMsg(elevator1, "elevator_status", 0);
+        Message wrongTopic = bus.getMsg(elevator1, 411, 0);
         test("Retrieving a different topic returns null", wrongTopic == null);
 
         // Get message from 'fire' to confirm message was placed in correct topic.
-        Message fireAgain = bus.getMsg(elevator1, "fire", 0);
+        Message fireAgain = bus.getMsg(elevator1, 911, 0);
         test("Different-topic retrieval preserves fire message", fireAgain != null &&
-                fireAgain.message().equals("on"));
+                fireAgain.body() == 1);
     }
 
     /**
@@ -119,10 +119,10 @@ public class TestHarness {
     private static void testFilteringSubtopics(SoftwareBus bus, UUID elevator1, UUID buildingController) {
         // Subscribe elevator1 to 'fire', subtopic 1
         System.out.println("************ Testing filtering between subtopics ************");
-        bus.subscribe(elevator1, "fire", 1);
-        bus.publish(buildingController, new Message("fire", 1, "test"));
-        test("Subtopics are filtered separately", bus.getMsg(elevator1, "fire",
-                2) == null && bus.getMsg(elevator1, "fire", 1) != null);
+        bus.subscribe(elevator1, 911, 1);
+        bus.publish(buildingController, new Message(911, 1, 1)); // test mode = on = 1
+        test("Subtopics are filtered separately", bus.getMsg(elevator1, 911,
+                2) == null && bus.getMsg(elevator1, 911, 1) != null);
     }
 
 
