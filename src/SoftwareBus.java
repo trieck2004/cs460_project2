@@ -13,6 +13,7 @@ public class SoftwareBus {
     private final Map<UUID, List<Message>> idAndMsg =  new ConcurrentHashMap<>();
     private final Map<Identifier, Set<UUID>> topicAndSubscribers = new ConcurrentHashMap<>();
     private RouterHandler routerHandler;
+    private volatile boolean isSetUp = false;
 
     /**
      * Creates a stand alone SoftwareBus not connected to any routers
@@ -36,11 +37,16 @@ public class SoftwareBus {
     public UUID register(){
         // If Connected to a router we confirm if UUID is unique between all software buses
         if(connectedToRouter){
+            while (!isSetUp) {
+                Thread.onSpinWait();
+            }
             boolean valid_id = false;
             UUID unique_id = null;
             while(!valid_id){
                 unique_id = UUID.randomUUID();
-                routerHandler.sendOut(new RouterMsg.Valid_UUID(unique_id));
+                if(isSetUp){
+                    routerHandler.sendOut(new RouterMsg.Valid_UUID(unique_id));
+                }
                 boolean valid_msg = false;
                 RouterMsg msgTrue;
                 RouterMsg msgFalse;
@@ -168,16 +174,19 @@ public class SoftwareBus {
             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))){
                 this.out = out;
 
-                out.println(new RouterMsg.Connected());
+                out.println(new RouterMsg.Connected().encode());
                 String line;
                 RouterMsg msg;
+                if((line = in.readLine()) != null){
+                    if((msg = RouterMsg.parse(line)) instanceof  RouterMsg.Connected){
+                        System.out.println("Connected");
+                    }
+                }
 
+                isSetUp = true;
                 while((line = in.readLine()) != null){
                     msg = RouterMsg.parse(line);
                     switch (msg){
-                        case RouterMsg.Connected() -> {
-                            System.out.println("Connected");
-                        }
                         case RouterMsg.SendMessage(var message) -> {
                             Identifier ident = new Identifier(message.topic(),  message.subtopic());
                             if(topicAndSubscribers.containsKey(ident)){

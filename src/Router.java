@@ -70,7 +70,7 @@ public class Router {
                 if (!(firstMsg instanceof RouterMsg.Connected())) {
                     return;
                 }
-                System.out.println("Bus Has Connected");
+                System.out.println("Bus Has Confirmed Connected");
                 out.println(new RouterMsg.Connected().encode());
 
                 String line;
