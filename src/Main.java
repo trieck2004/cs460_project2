@@ -26,19 +26,24 @@ public class Main {
             String[] split = line.split(" ");
             switch (split[0]) {
                 case "makeBus" -> {
-                    buses.add(new SoftwareBus("localhost", 8000));
+                    // makebus
+                    buses.add(new SoftwareBus("10.88.191.118", 8000));
                 }
                 case "register" -> {
+                    // register <idx of bus registering on>
                     managers.add(new Manager(buses.get(Integer.parseInt(split[1])).register()));
                 }
                 case "subscribe" -> {
-                    buses.get(Integer.parseInt(split[1])).subscribe(managers.get(Integer.parseInt(split[2])).getUuid(), Integer.parseInt(split[0]), Integer.parseInt(split[1]));
+                    // subscribe <bus #> <mgr #> <topic> <subtopic>
+                    buses.get(Integer.parseInt(split[1])).subscribe(managers.get(Integer.parseInt(split[2])).getUuid(), Integer.parseInt(split[3]), Integer.parseInt(split[4]));
                 }
                 case "publish" -> {
+                    // publish <bus #> <mgr #> <topic>_<subtopic>_<body>
                     String[] parts = split[3].split("_");
                     buses.get(Integer.parseInt(split[1])).publish(managers.get(Integer.parseInt(split[2])).getUuid(), new Message(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2])));
                 }
                 case "getMsg" -> {
+                    // getMsg <bus #> <mgr> <topic> <subtopic>
                     System.out.println(buses.get(Integer.parseInt(split[1])).getMsg(managers.get(Integer.parseInt(split[2])).getUuid(),Integer.parseInt(split[3]), Integer.parseInt(split[4])));
 
                 }
