@@ -1,9 +1,9 @@
 import java.util.UUID;
 
-public class Manager {
+public class TestClient {
     UUID uuid;
 
-    public Manager(UUID uuid){
+    public TestClient(UUID uuid){
         this.uuid = uuid;
     }
 

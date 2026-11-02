@@ -1,5 +1,7 @@
 import java.util.UUID;
 
+// no longer used.
+// was initially implemented for testing on single machine
 
 public class TestHarness {
     private static int passed = 0;
