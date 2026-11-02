@@ -1,29 +1,46 @@
+import java.util.LinkedList;
+
 public class Main {
     static void main() throws InterruptedException {
         Router router = new Router(8000);
-        SoftwareBus softwareBus1 = new SoftwareBus("localhost", 8000);
-        SoftwareBus softwareBus2 = new SoftwareBus("localhost", 8000);
+        LinkedList<SoftwareBus> buses = new LinkedList<>();
+        LinkedList<Manager> managers = new LinkedList<>();
+        // keep this software bus!
+//        SoftwareBus softwareBus1 = new SoftwareBus("localhost", 8000);
 
 
-        Manager man1 = new Manager(softwareBus1.register());
-        System.out.println(man1.getUuid());
+//        Manager man1 = new Manager(softwareBus1.register());
+//        System.out.println(man1.getUuid());
 
-        Manager man2 = new Manager(softwareBus2.register());
-        System.out.println(man2.getUuid());
+        // add or remove software bus as needed from here.
+//        SoftwareBus softwareBus2 = new SoftwareBus("localhost", 8000);
+//        Manager man2 = new Manager(softwareBus2.register());
+//        System.out.println(man2.getUuid());
 
-        softwareBus1.subscribe(man1.getUuid(), 911, 0);
-//        softwareBus2.publish(man2.getUuid(), new Message(911, 0, 1));
-//        Message msg = softwareBus1.getMsg(man1.getUuid(), 911, 0);
+        // subscribe to topics here. example shown below
+//        softwareBus1.subscribe(man1.getUuid(), 911, 0);
+
+
         while (true) {
             String line = IO.readln();
             String[] split = line.split(" ");
-            String[] parts = split[1].split("_");
             switch (split[0]) {
+                case "makeBus" -> {
+                    buses.add(new SoftwareBus("localhost", 8000));
+                }
+                case "register" -> {
+                    managers.add(new Manager(buses.get(Integer.parseInt(split[1])).register()));
+                }
+                case "subscribe" -> {
+                    buses.get(Integer.parseInt(split[1])).subscribe(managers.get(Integer.parseInt(split[2])).getUuid(), Integer.parseInt(split[0]), Integer.parseInt(split[1]));
+                }
                 case "publish" -> {
-                    softwareBus2.publish(man2.getUuid(), new Message(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2])));
+                    String[] parts = split[3].split("_");
+                    buses.get(Integer.parseInt(split[1])).publish(managers.get(Integer.parseInt(split[2])).getUuid(), new Message(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2])));
                 }
                 case "getMsg" -> {
-                    System.out.println(softwareBus1.getMsg(man1.getUuid(), Integer.parseInt(split[1]), Integer.parseInt(split[2])));
+                    System.out.println(buses.get(Integer.parseInt(split[1])).getMsg(managers.get(Integer.parseInt(split[2])).getUuid(),Integer.parseInt(split[3]), Integer.parseInt(split[4])));
+
                 }
             }
         }
