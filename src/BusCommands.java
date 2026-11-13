@@ -35,8 +35,13 @@ public class BusCommands {
                     }
                     // publish <bus #> <client #> <topic> <subtopic> <body>
                     case "publish" -> {
+                        String[] body = split[5].split("-");
+                        int[] bodyInts = new int[body.length];
+                        for (int i = 0; i < body.length; i++) {
+                            bodyInts[i] = Integer.parseInt(body[i]);
+                        }
                         buses.get(Integer.parseInt(split[1])).publish(testClients.get(Integer.parseInt(split[2])).getUuid(),
-                                new Message(Integer.parseInt(split[3]), Integer.parseInt(split[4]), Integer.parseInt(split[5])));
+                                new Message(Integer.parseInt(split[3]), Integer.parseInt(split[4]), bodyInts));
                         System.out.println("published on bus " + split[1] + " from client " + split[2] + " for topic " +
                                 split[3] + " and subtopic " + split[4] + " body " + split[5]);
                     }
