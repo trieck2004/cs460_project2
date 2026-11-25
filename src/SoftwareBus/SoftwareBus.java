@@ -1,3 +1,5 @@
+package SoftwareBus;
+
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
@@ -144,6 +146,8 @@ public class SoftwareBus {
      */
     public Message getMsg(UUID id, int topic, int subtopic){
         List<Message> list = idAndMsg.get(id);
+        if (list == null) return null;
+
         for(Message s : list){
             if(s.topic() == (topic) && s.subtopic() == subtopic){
                 list.remove(s);
@@ -228,7 +232,7 @@ public class SoftwareBus {
         public RouterMsg getRouterMsg(RouterMsg msg){
             for (RouterMsg routerMsg : msgs) {
                 if(routerMsg.equals(msg)){
-                    msgs.remove(msg);
+                    msgs.remove(routerMsg);
                     return routerMsg;
                 }
             }

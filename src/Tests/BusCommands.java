@@ -1,15 +1,33 @@
+package Tests;
+
+import SoftwareBus.Router;
+import SoftwareBus.SoftwareBus;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.LinkedList;
 
 // for testing software bus with routers
 
 public class BusCommands {
-    static void main() throws InterruptedException {
+
+    public static void main(String[] args) {
         Router router;
         LinkedList<SoftwareBus> buses = new LinkedList<>();
         LinkedList<TestClient> testClients = new LinkedList<>();
 
+        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+
         while (true) {
-            String line = IO.readln();
+            //String line = IO.readln();
+            String line = null;
+            try {
+                line = reader.readLine();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+
             String[] split = line.split(" ");
             try {
                 switch (split[0]) {

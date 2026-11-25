@@ -1,3 +1,5 @@
+package SoftwareBus;
+
 import java.util.UUID;
 
 public sealed interface RouterMsg {
