@@ -1,3 +1,5 @@
+package SoftwareBus;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -12,8 +14,6 @@ public class Router {
     private BusListener busListener;
     private static List<BusHandler> busHandlers = new CopyOnWriteArrayList<BusHandler>();
     private static List<UUID> takenIDs = new CopyOnWriteArrayList<UUID>();
-
-
 
     public Router(int port){
         busListener = new BusListener(port);
