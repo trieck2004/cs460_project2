@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="GUI.ElevatorSimulatorController"
+            prefWidth="1050"
+            prefHeight="750">
+
+    <top>
+        <Label text="Elevator System Simulator"
+               style="-fx-font-size: 24px; -fx-font-weight: bold;">
+            <BorderPane.margin>
+                <Insets top="15" left="15" bottom="15"/>
+            </BorderPane.margin>
+        </Label>
+    </top>
+
+    <center>
+        <HBox spacing="25" alignment="TOP_CENTER">
+            <VBox spacing="10">
+                <Label text="Building Overview" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                <GridPane hgap="8" vgap="5" alignment="CENTER">
+                    <Label text="Floor" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                    <Label text="Hall Calls" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                    <Label text="E1" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                    <Label text="E2" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+                    <Label text="E3" GridPane.columnIndex="4" GridPane.rowIndex="0"/>
+                    <Label text="E4" GridPane.columnIndex="5" GridPane.rowIndex="0"/>
+
+                    <Label text="Floor 10" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                    <HBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                        <Button text="↑" onAction="#floor10Up"/>
+                        <Button text="↓" onAction="#floor10Down"/>
+                    </HBox>
+                    <Label fx:id="e1Floor10" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                    <Label fx:id="e2Floor10" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+                    <Label fx:id="e3Floor10" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="4" GridPane.rowIndex="1"/>
+                    <Label fx:id="e4Floor10" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="5" GridPane.rowIndex="1"/>
+
+                    <Label text="Floor 9" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                    <HBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                        <Button text="↑" onAction="#floor9Up"/>
+                        <Button text="↓" onAction="#floor9Down"/>
+                    </HBox>
+                    <Label fx:id="e1Floor9" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
+                    <Label fx:id="e2Floor9" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="3" GridPane.rowIndex="2"/>
+                    <Label fx:id="e3Floor9" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="4" GridPane.rowIndex="2"/>
+                    <Label fx:id="e4Floor9" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="5" GridPane.rowIndex="2"/>
+
+                    <Label text="Floor 8" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                    <HBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                        <Button text="↑" onAction="#floor8Up"/>
+                        <Button text="↓" onAction="#floor8Down"/>
+                    </HBox>
+                    <Label fx:id="e1Floor8" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="2" GridPane.rowIndex="3"/>
+                    <Label fx:id="e2Floor8" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="3" GridPane.rowIndex="3"/>
+                    <Label fx:id="e3Floor8" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="4" GridPane.rowIndex="3"/>
+                    <Label fx:id="e4Floor8" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="5" GridPane.rowIndex="3"/>
+
+                    <Label text="Floor 7" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                    <HBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="4">
+                        <Button text="↑" onAction="#floor7Up"/>
+                        <Button text="↓" onAction="#floor7Down"/>
+                    </HBox>
+                    <Label fx:id="e1Floor7" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="2" GridPane.rowIndex="4"/>
+                    <Label fx:id="e2Floor7" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="3" GridPane.rowIndex="4"/>
+                    <Label fx:id="e3Floor7" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="4" GridPane.rowIndex="4"/>
+                    <Label fx:id="e4Floor7" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="5" GridPane.rowIndex="4"/>
+
+                    <Label text="Floor 6" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
+                    <HBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="5">
+                        <Button text="↑" onAction="#floor6Up"/>
+                        <Button text="↓" onAction="#floor6Down"/>
+                    </HBox>
+                    <Label fx:id="e1Floor6" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="2" GridPane.rowIndex="5"/>
+                    <Label fx:id="e2Floor6" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="3" GridPane.rowIndex="5"/>
+                    <Label fx:id="e3Floor6" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="4" GridPane.rowIndex="5"/>
+                    <Label fx:id="e4Floor6" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="5" GridPane.rowIndex="5"/>
+
+                    <Label text="Floor 5" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
+                    <HBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="6">
+                        <Button text="↑" onAction="#floor5Up"/>
+                        <Button text="↓" onAction="#floor5Down"/>
+                    </HBox>
+                    <Label fx:id="e1Floor5" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="2" GridPane.rowIndex="6"/>
+                    <Label fx:id="e2Floor5" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="3" GridPane.rowIndex="6"/>
+                    <Label fx:id="e3Floor5" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="4" GridPane.rowIndex="6"/>
+                    <Label fx:id="e4Floor5" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="5" GridPane.rowIndex="6"/>
+
+                    <Label text="Floor 4" GridPane.columnIndex="0" GridPane.rowIndex="7"/>
+                    <HBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="7">
+                        <Button text="↑" onAction="#floor4Up"/>
+                        <Button text="↓" onAction="#floor4Down"/>
+                    </HBox>
+                    <Label fx:id="e1Floor4" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="2" GridPane.rowIndex="7"/>
+                    <Label fx:id="e2Floor4" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="3" GridPane.rowIndex="7"/>
+                    <Label fx:id="e3Floor4" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="4" GridPane.rowIndex="7"/>
+                    <Label fx:id="e4Floor4" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="5" GridPane.rowIndex="7"/>
+
+                    <Label text="Floor 3" GridPane.columnIndex="0" GridPane.rowIndex="8"/>
+                    <HBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="8">
+                        <Button text="↑" onAction="#floor3Up"/>
+                        <Button text="↓" onAction="#floor3Down"/>
+                    </HBox>
+                    <Label fx:id="e1Floor3" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="2" GridPane.rowIndex="8"/>
+                    <Label fx:id="e2Floor3" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="3" GridPane.rowIndex="8"/>
+                    <Label fx:id="e3Floor3" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="4" GridPane.rowIndex="8"/>
+                    <Label fx:id="e4Floor3" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="5" GridPane.rowIndex="8"/>
+
+                    <Label text="Floor 2" GridPane.columnIndex="0" GridPane.rowIndex="9"/>
+                    <HBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="9">
+                        <Button text="↑" onAction="#floor2Up"/>
+                        <Button text="↓" onAction="#floor2Down"/>
+                    </HBox>
+                    <Label fx:id="e1Floor2" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="2" GridPane.rowIndex="9"/>
+                    <Label fx:id="e2Floor2" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="3" GridPane.rowIndex="9"/>
+                    <Label fx:id="e3Floor2" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="4" GridPane.rowIndex="9"/>
+                    <Label fx:id="e4Floor2" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="5" GridPane.rowIndex="9"/>
+
+                    <Label text="Floor 1" GridPane.columnIndex="0" GridPane.rowIndex="10"/>
+                    <HBox spacing="3" GridPane.columnIndex="1" GridPane.rowIndex="10">
+                        <Button text="↑" onAction="#floor1Up"/>
+                        <Button text="↓" onAction="#floor1Down"/>
+                    </HBox>
+                    <Label fx:id="e1Floor1" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="2" GridPane.rowIndex="10"/>
+                    <Label fx:id="e2Floor1" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="3" GridPane.rowIndex="10"/>
+                    <Label fx:id="e3Floor1" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="4" GridPane.rowIndex="10"/>
+                    <Label fx:id="e4Floor1" text=" " prefWidth="65" prefHeight="38" alignment="CENTER" style="-fx-border-color: gray;" GridPane.columnIndex="5" GridPane.rowIndex="10"/>
+                </GridPane>
+
+                <Label text="Use ↑ and ↓ to request an elevator."
+                       style="-fx-text-fill: gray;"/>
+            </VBox>
+
+            <VBox spacing="12" prefWidth="250" style="-fx-border-color: gray; -fx-border-radius: 5;">
+                <padding>
+                    <Insets top="15" right="15" bottom="15" left="15"/>
+                </padding>
+                <Label text="Cabin Control Panel" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                <ComboBox fx:id="elevatorSelector" onAction="#refreshCabinPanel" prefWidth="200"/>
+                <VBox spacing="7">
+                    <Label fx:id="selectedElevatorFloor" text="Current Floor: 1"/>
+                    <Label fx:id="selectedElevatorStatus" text="Status: Idle"/>
+                    <Label fx:id="selectedElevatorDoor" text="Doors: Closed"/>
+                </VBox>
+
+                <Label text="Select Destination" style="-fx-font-weight: bold;"/>
+                <GridPane fx:id="floorButtons" hgap="8" vgap="8"/>
+            </VBox>
+        </HBox>
+    </center>
+
+    <bottom>
+        <Label fx:id="messageLabel" text="System ready." style="-fx-font-size: 13px;">
+            <BorderPane.margin>
+                <Insets top="15" left="15" bottom="15"/>
+            </BorderPane.margin>
+        </Label>
+    </bottom>
+
+</BorderPane>
