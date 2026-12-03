@@ -1,5 +1,7 @@
 package SoftwareBus;
 
+import common.SoftwareBusApi;
+
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
@@ -8,7 +10,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public class SoftwareBus {
+public class SoftwareBus implements SoftwareBusApi {
     // Class for the software bus for project 2
 
     private boolean connectedToRouter = false;
