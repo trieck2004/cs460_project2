@@ -191,6 +191,32 @@ public class VirtualCabin implements CabinApi {
         }
     }
 
+    public boolean isMoving() {
+        return movementState == MovementState.MOVING
+                && !destinationAlignmentSeen;
+    }
+
+    public boolean retargetFloor(int floor) {
+        if (!isMoving() || destinationFloor == null
+                || floor < 1 || floor > NUM_FLOORS) {
+            return false;
+        }
+
+        // New destination must be along the current path.
+        if (direction == Direction.UP) {
+            if (floor <= currentFloor || floor >= destinationFloor) {
+                return false;
+            }
+        } else {
+            if (floor >= currentFloor || floor <= destinationFloor) {
+                return false;
+            }
+        }
+
+        destinationFloor = floor;
+        return true;
+    }
+
     public boolean isTravelComplete() {
         return movementState == MovementState.IDLE
                 && destinationFloor == null
@@ -201,6 +227,7 @@ public class VirtualCabin implements CabinApi {
     private void finishArrival() {
 
         int arrivedFloor = destinationFloor;
+        System.out.println("FINISH ARRIVAL: floor=" + destinationFloor);
 
         notifyArrival(arrivedFloor, true, direction);
 
@@ -209,7 +236,6 @@ public class VirtualCabin implements CabinApi {
 
         destinationAlignmentSeen = false;
         movementState = MovementState.IDLE;
-        System.out.println("FINISH ARRIVAL: floor=" + destinationFloor);
     }
 
 
