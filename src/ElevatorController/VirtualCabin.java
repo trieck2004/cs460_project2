@@ -227,6 +227,7 @@ public class VirtualCabin implements CabinApi {
     private void finishArrival() {
 
         int arrivedFloor = destinationFloor;
+        System.out.println("FINISH ARRIVAL: floor=" + destinationFloor);
 
         notifyArrival(arrivedFloor, true, direction);
 
@@ -235,7 +236,6 @@ public class VirtualCabin implements CabinApi {
 
         destinationAlignmentSeen = false;
         movementState = MovementState.IDLE;
-        System.out.println("FINISH ARRIVAL: floor=" + destinationFloor);
     }
 
 
