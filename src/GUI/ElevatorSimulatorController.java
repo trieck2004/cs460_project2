@@ -181,7 +181,7 @@ public class ElevatorSimulatorController {
         }
 
         // Add condition to modify destination to stop early.
-        selected.cabin.goToFloor(floor);
+        selected.requestFloor(floor);
         messageLabel.setText("Floor " + floor + " requested an elevator (" + direction + "). Assigned Elevator "
                         + selected.id + ".");
         refreshGUI();
@@ -245,6 +245,7 @@ public class ElevatorSimulatorController {
 
             // Process cabin alignment and arrival logic.
             elevator.cabin.stopped();
+            elevator.updateDoors();
         }
         refreshGUI();
     }
@@ -288,6 +289,6 @@ public class ElevatorSimulatorController {
         ElevatorRuntime selected = elevators[selectedIndex];
         selectedElevatorFloor.setText("Current Floor: " + selected.cabin.currentLocation());
         selectedElevatorStatus.setText("Status: " + (selected.cabin.isTravelComplete() ? "Idle" : "Moving"));
-        selectedElevatorDoor.setText("Doors: Not integrated");
+        selectedElevatorDoor.setText("Doors: " + (selected.doors.isDoorOpen() ? "Open" : "Closed"));
     }
 }
