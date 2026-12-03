@@ -48,26 +48,40 @@ public class ElevatorRuntime {
 
         adapter.tick(DT);
         cabin.stopped();
+
+        doors.openDoor();
+        processDoorMessages();
+        doors.isDoorOpen();
     }
     void requestFloor(int floor) {
+        if (!cabin.isTravelComplete()) {
+            return;
+        }
         if (floor == cabin.currentLocation()) {
             doors.openDoor();
             processDoorMessages();
             return;
         }
-
         doors.closeDoor();
         processDoorMessages();
+        if (doors.isDoorOpen()) {
+            return;
+        }
         cabin.goToFloor(floor);
         openOnArrival = !cabin.isTravelComplete();
     }
 
     void updateDoors() {
-        if (openOnArrival && cabin.isTravelComplete()) {
+        if (!cabin.isTravelComplete()) {
+            openOnArrival = true;
+
+            if (doors.isDoorOpen()) {
+                doors.closeDoor();
+            }
+        } else if (openOnArrival) {
             doors.openDoor();
             openOnArrival = false;
         }
-
         processDoorMessages();
         doors.isDoorOpen();
     }
@@ -83,7 +97,7 @@ public class ElevatorRuntime {
                             .fromBody(message.body()[0]);
 
             boolean isOpen =
-                    command.cmd() == MoveDoorMessage.DOOR_CMD.OPEN;
+                    command.cmd() == MoveDoorMessage.DOOR_CMD.OPEN && cabin.isTravelComplete();
 
             bus.publish(doorDeviceId,
                     new DoorStateMessage(isOpen).toMsg(id));
