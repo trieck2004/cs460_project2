@@ -1,5 +1,5 @@
 
-package GUI;
+package MainGUI;
 
 import ElevatorController.VirtualCabin;
 import SoftwareBus.SoftwareBus;

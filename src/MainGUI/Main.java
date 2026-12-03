@@ -1,4 +1,4 @@
-package GUI;
+package MainGUI;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -9,7 +9,7 @@ import javafx.stage.Stage;
 /**
  * Starts JavaFX GUI
  */
-public class ElevatorSimulatorGUI extends Application {
+public class Main extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {

@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="750" prefWidth="1050" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="GUI.ElevatorSimulatorController">
+<BorderPane prefHeight="750" prefWidth="1050" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="MainGUI.ElevatorSimulatorController">
 
     <top>
         <Label style="-fx-font-size: 24px; -fx-font-weight: bold;" text="Elevator System Simulator">

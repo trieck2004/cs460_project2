@@ -1,4 +1,4 @@
-package GUI;
+package MainGUI;
 
 import common.BuildingConfig;
 import javafx.animation.AnimationTimer;
@@ -202,8 +202,7 @@ public class ElevatorSimulatorController {
         ElevatorRuntime selected = findNearestElevator(floor, direction);
 
         if (selected == null) {
-            messageLabel.setText(
-                    "No available elevators. Please try again.");
+            messageLabel.setText("No available elevators. Please try again.");
             return;
         }
 
@@ -225,23 +224,21 @@ public class ElevatorSimulatorController {
      * Handle cabin destination requests.
      */
     private void requestCabinFloor(int floor) {
+        // Check for fire alarm
         if(fireAlarm.isFireActive()) {
             messageLabel.setText("Cabin calls are disabled during a fire alarm.");
             return;
         }
-        int selectedIndex = elevatorSelector.getSelectionModel().getSelectedIndex();
-        if (selectedIndex < 0) {
-            return;
-        }
 
         // Add the requested floor to the elevator's route.
+        int selectedIndex = elevatorSelector.getSelectionModel().getSelectedIndex();
         ElevatorRuntime selected = elevators[selectedIndex];
 
+        // Check for manual override before adding stop
         if (selected.isManualOverride()) {
             messageLabel.setText("Cabin calls are disabled during manual override.");
             return;
         }
-
         selected.addCabinStop(floor);
 
         messageLabel.setText("Elevator " + selected.id + " requested Floor " + floor + ".");
@@ -253,22 +250,17 @@ public class ElevatorSimulatorController {
      * Find the nearest available elevator.
      */
 
-    private ElevatorRuntime findNearestElevator(
-            int requestedFloor, String direction) {
-
+    private ElevatorRuntime findNearestElevator(int requestedFloor, String direction) {
         ElevatorRuntime best = null;
         int bestDistance = Integer.MAX_VALUE;
 
         // First, look for moving elevators already on the same path.
         for (ElevatorRuntime elevator : elevators) {
-
             if (elevator.isManualOverride() || !elevator.canPickUp(requestedFloor, direction)){
                 continue;
             }
 
-            int distance = Math.abs(
-                    elevator.cabin.currentLocation() - requestedFloor);
-
+            int distance = Math.abs(elevator.cabin.currentLocation() - requestedFloor);
             if (distance < bestDistance) {
                 bestDistance = distance;
                 best = elevator;
@@ -281,7 +273,6 @@ public class ElevatorSimulatorController {
 
         // Otherwise, look for an idle elevator.
         for (ElevatorRuntime elevator : elevators) {
-
             if (elevator.isManualOverride() || !elevator.isAvailable()) {
                 continue;
             }
@@ -293,7 +284,6 @@ public class ElevatorSimulatorController {
                 best = elevator;
             }
         }
-
         return best;
     }
 
@@ -488,9 +478,7 @@ public class ElevatorSimulatorController {
 
         boolean fire = fireAlarm.isFireActive();
         fireAlarmButton.setText(fire ? "Reset Fire Alarm" : "Activate Fire Alarm");
-
         manualKeyButton.setText("Manual Key: " + (selected.isManualOverride() ? "ON" : "OFF"));
-
         manualKeyButton.setDisable(fire);
 
         // Disable cabin buttons while their floors are waiting to be serviced.
