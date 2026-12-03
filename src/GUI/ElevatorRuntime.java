@@ -30,6 +30,8 @@ public class ElevatorRuntime {
     private Integer pickupFloor = null;
     private boolean pickupTravelUp;
 
+    private boolean doorsOpen = true;
+
     /**
      * Creates and initializes an elevator runtime.
      *
@@ -72,6 +74,10 @@ public class ElevatorRuntime {
         travelingUp = floor > cabin.currentLocation();
 
         pendingStops.add(floor);
+
+        // Close the doors before traveling.
+        closeDoors();
+
         cabin.goToFloor(floor);
     }
 
@@ -221,7 +227,7 @@ public class ElevatorRuntime {
 
     void advanceRoute(double dt) {
 
-        // Wait until the elevator completes its current trip.
+        // Wait until movement and alignment correction are complete.
         if (!cabin.isTravelComplete()) {
             return;
         }
@@ -237,6 +243,10 @@ public class ElevatorRuntime {
                 pickupFloor = null;
             }
 
+            // NEW: Open the doors upon arrival.
+            openDoors();
+
+            // Wait for passengers.
             dwellRemaining = DWELL_SECONDS;
             return;
         }
@@ -248,6 +258,7 @@ public class ElevatorRuntime {
         }
 
         // No remaining destinations.
+        // Doors remain open while the elevator is idle.
         if (pendingStops.isEmpty()) {
             return;
         }
@@ -256,10 +267,8 @@ public class ElevatorRuntime {
 
         if (travelingUp) {
 
-            // Find the closest requested floor above us.
             next = pendingStops.higher(current);
 
-            // Reverse only if no requested floors remain above.
             if (next == null) {
                 travelingUp = false;
                 next = pendingStops.lower(current);
@@ -267,10 +276,8 @@ public class ElevatorRuntime {
 
         } else {
 
-            // Find the closest requested floor below us.
             next = pendingStops.lower(current);
 
-            // Reverse only if no requested floors remain below.
             if (next == null) {
                 travelingUp = true;
                 next = pendingStops.higher(current);
@@ -279,7 +286,23 @@ public class ElevatorRuntime {
 
         // Travel to the next requested floor.
         if (next != null) {
+
+            // NEW: Close the doors before departing.
+            closeDoors();
+
             cabin.goToFloor(next);
         }
+    }
+
+    public boolean isDoorOpen() {
+        return doorsOpen;
+    }
+
+    private void openDoors() {
+        doorsOpen = true;
+    }
+
+    private void closeDoors() {
+        doorsOpen = false;
     }
 }

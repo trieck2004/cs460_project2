@@ -341,6 +341,9 @@ public class ElevatorSimulatorController {
         } else {
             selectedElevatorStatus.setText("Status: Moving");
         }
-        selectedElevatorDoor.setText("Doors: Not integrated");
+        selectedElevatorDoor.setText(
+                selected.isDoorOpen()
+                        ? "Doors: Open"
+                        : "Doors: Closed");
     }
 }
