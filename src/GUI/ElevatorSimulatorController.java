@@ -12,6 +12,7 @@ import ControlCenter.FireAlarm;
 import SoftwareBus.Message;
 import messages.Topics;
 import java.util.UUID;
+
 /**
  * Controls the JavaFX elevator simulator interface.
  */
@@ -23,6 +24,7 @@ public class ElevatorSimulatorController {
     private static final double DT = 0.02;
     private static final double MAX_FRAME_TIME = 0.25;
     private final ElevatorRuntime[] elevators = new ElevatorRuntime[NUM_ELEVATORS];
+    private final Button[] cabinFloorButtons = new Button[NUM_FLOORS + 1];
     private SoftwareBus bus;
     private BuildingConfig config;
     private FireAlarm fireAlarm;
@@ -155,6 +157,8 @@ public class ElevatorSimulatorController {
             button.setPrefSize(65, 45);
             button.setOnAction(event -> requestCabinFloor(destination));
 
+            cabinFloorButtons[floor] = button;
+
             int column = (floor - 1) % 2;
             int row = (floor - 1) / 2;
             floorButtons.add(button, column, row);
@@ -232,6 +236,12 @@ public class ElevatorSimulatorController {
 
         // Add the requested floor to the elevator's route.
         ElevatorRuntime selected = elevators[selectedIndex];
+
+        if (selected.isManualOverride()) {
+            messageLabel.setText("Cabin calls are disabled during manual override.");
+            return;
+        }
+
         selected.addCabinStop(floor);
 
         messageLabel.setText("Elevator " + selected.id + " requested Floor " + floor + ".");
@@ -321,8 +331,8 @@ public class ElevatorSimulatorController {
         fireAlarm.pollFireStatus();
 
         for(ElevatorRuntime elevator : elevators){
-                elevator.setFireRecall(fireAlarm.isFireActive());
-                elevator.pollManualOverride();
+            elevator.setFireRecall(fireAlarm.isFireActive());
+            elevator.pollManualOverride();
         }
     }
 
@@ -482,7 +492,16 @@ public class ElevatorSimulatorController {
         manualKeyButton.setText("Manual Key: " + (selected.isManualOverride() ? "ON" : "OFF"));
 
         manualKeyButton.setDisable(fire);
-        floorButtons.setDisable(fire);
+
+        // Disable cabin buttons while their floors are waiting to be serviced.
+        for (int floor = 1; floor <= NUM_FLOORS; floor++) {
+            Button button = cabinFloorButtons[floor];
+
+            if (button != null) {
+                boolean requested = selected.hasPendingStop(floor);
+                button.setDisable(fire || selected.isManualOverride() || requested);
+            }
+        }
 
         if (selected.isAvailable()) {
             selectedElevatorStatus.setText("Status: Idle");

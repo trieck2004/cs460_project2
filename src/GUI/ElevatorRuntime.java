@@ -1,3 +1,4 @@
+
 package GUI;
 
 import ElevatorController.VirtualCabin;
@@ -8,96 +9,149 @@ import motionMechanics.ElevatorMotion;
 import motionMechanics.Simulator;
 import SoftwareBus.Message;
 import messages.Topics;
-import java.util.UUID;
 
+import java.util.UUID;
 import java.util.TreeSet;
 
 /**
  * Represents one elevator and its simulation components.
+ * Maintains a directional queue of requested destinations.
  */
 public class ElevatorRuntime {
+
     private static final double DT = 0.02;
+    private static final double DWELL_SECONDS = 5.0;
+
     int id;
+
     Simulator simulator;
     ElevatorMotion motion;
     BusAdapter adapter;
     VirtualCabin cabin;
 
     private final BuildingConfig config;
+
+    // Stores all requested destinations in sorted order.
     private final TreeSet<Integer> pendingStops = new TreeSet<>();
+
+    // Current direction of travel.
     private boolean travelingUp;
 
     private double dwellRemaining = 0;
-    private static final double DWELL_SECONDS = 5.0;
 
     private Integer pickupFloor = null;
     private boolean pickupTravelUp;
 
     private boolean doorsOpen = true;
+
     private final SoftwareBus bus;
     private final UUID keyDeviceId;
+
     private boolean fireRecall;
     private boolean manualOverride;
 
-
-    boolean isManualOverride(){
+    boolean isManualOverride() {
         return manualOverride;
     }
+
+    /**
+     * Process manual key messages.
+     */
     void pollManualOverride() {
+
         Message message;
+
         while ((message = bus.getMsg(
                 keyDeviceId, Topics.KEY_STATUS, id)) != null) {
-            if (message.body().length == 0) continue;
+
+            if (message.body().length == 0) {
+                continue;
+            }
+
             boolean enabled = message.body()[0] != 0;
+
+            System.out.println(
+                    "Elevator " + id +
+                            " manual key: " + (enabled ? "ON" : "OFF")
+            );
+
             if (enabled && !manualOverride && !fireRecall) {
+
                 clearQueuedStops();
+
+                // Finish the current trip before entering manual mode.
                 if (!cabin.isTravelComplete()) {
                     pendingStops.add(cabin.destination());
                 }
             }
+
             manualOverride = enabled;
         }
     }
 
-    private void clearQueuedStops(){
+    private void clearQueuedStops() {
         pendingStops.clear();
         pickupFloor = null;
     }
 
-    void setFireRecall(boolean active){
-        if(fireRecall == active) return;
+    /**
+     * Update fire recall state.
+     */
+    void setFireRecall(boolean active) {
+
+        if (fireRecall == active) {
+            return;
+        }
+
         fireRecall = active;
+
         clearQueuedStops();
+
         dwellRemaining = 0;
 
-        if(!active && !cabin.isTravelComplete()){
+        // Resume the interrupted destination after fire recall ends.
+        if (!active && !cabin.isTravelComplete()) {
+
             pendingStops.add(cabin.destination());
-            travelingUp = cabin.destination() > cabin.currentLocation();
+
+            travelingUp =
+                    cabin.destination() > cabin.currentLocation();
         }
     }
 
-    private void advanceFireRecall(){
-        if(!cabin.isTravelComplete()) return;
-        if(cabin.currentLocation() == 1){
+    /**
+     * Move elevator toward the first floor during fire recall.
+     */
+    private void advanceFireRecall() {
+
+        if (!cabin.isTravelComplete()) {
+            return;
+        }
+
+        if (cabin.currentLocation() == 1) {
             openDoors();
         } else {
             closeDoors();
             cabin.goToFloor(1);
         }
     }
+
     /**
      * Creates and initializes an elevator runtime.
-     *
-     * @param id elevator number
-     * @param bus shared software bus
-     * @param config building configuration
      */
-    public ElevatorRuntime(int id, SoftwareBus bus, BuildingConfig config) {
+    public ElevatorRuntime(
+            int id,
+            SoftwareBus bus,
+            BuildingConfig config) {
+
         this.id = id;
         this.config = config;
         this.bus = bus;
+
         keyDeviceId = bus.register();
+
         bus.subscribe(keyDeviceId, Topics.KEY_STATUS, id);
+
         simulator = new Simulator(config, 1);
         motion = new ElevatorMotion(simulator);
         adapter = new BusAdapter(bus, motion, id);
@@ -105,25 +159,36 @@ public class ElevatorRuntime {
 
         adapter.tick(DT);
         cabin.stopped();
-
-
     }
+
+    /**
+     * Check whether elevator is available.
+     */
     boolean isAvailable() {
+
         return cabin.isTravelComplete()
                 && pendingStops.isEmpty()
-                && dwellRemaining <= 0;
+                && dwellRemaining <= 0
+                && !manualOverride
+                && !fireRecall;
     }
 
     boolean isWaiting() {
+
         return cabin.isTravelComplete()
                 && dwellRemaining > 0;
     }
 
+    /**
+     * Start a new trip.
+     */
     void startTrip(int floor) {
-        if (fireRecall || !isAvailable()
+
+        if (fireRecall || manualOverride || !isAvailable()
                 || floor < 1
                 || floor > Simulator.numFloors
                 || floor == cabin.currentLocation()) {
+
             return;
         }
 
@@ -131,17 +196,20 @@ public class ElevatorRuntime {
 
         pendingStops.add(floor);
 
-        // Close the doors before traveling.
         closeDoors();
 
         cabin.goToFloor(floor);
     }
 
+    /**
+     * Start a hall request.
+     */
     void startHallTrip(int floor, String direction) {
 
         if (fireRecall || manualOverride || !isAvailable()
                 || floor < 1
                 || floor > Simulator.numFloors) {
+
             return;
         }
 
@@ -150,33 +218,39 @@ public class ElevatorRuntime {
 
         // Elevator is already at the requested floor.
         if (floor == cabin.currentLocation()) {
+
             travelingUp = pickupTravelUp;
             pickupFloor = null;
+
             dwellRemaining = DWELL_SECONDS;
+
             return;
         }
 
         startTrip(floor);
     }
 
+    /**
+     * Determine whether an elevator can pick up a hall request.
+     */
     boolean canPickUp(int floor, String direction) {
 
-        // Do not collect conflicting passengers while repositioning
-        // for a hall request in the opposite direction.
-        if (pickupFloor != null && pickupTravelUp != travelingUp) {
+        if (pickupFloor != null &&
+                pickupTravelUp != travelingUp) {
+
             return false;
         }
 
-        // Elevator must be traveling in the requested direction.
         if (!cabin.isMoving()
                 || pendingStops.isEmpty()
                 || !(travelingUp ? "UP" : "DOWN").equals(direction)
                 || floor < 1
                 || floor > Simulator.numFloors) {
+
             return false;
         }
 
-        // Request must be within the elevator's planned route.
+        // Determine the furthest planned stop in current direction.
         int finalStop = travelingUp
                 ? pendingStops.last()
                 : pendingStops.first();
@@ -185,8 +259,8 @@ public class ElevatorRuntime {
             return false;
         }
 
-        // Determine whether the requested floor is physically ahead.
-        double floorPos = (floor - 1) * config.floorToFloorHeight();
+        double floorPos =
+                (floor - 1) * config.floorToFloorHeight();
 
         double distance = travelingUp
                 ? floorPos - simulator.getPosition()
@@ -202,24 +276,28 @@ public class ElevatorRuntime {
                 ? floor < active
                 : floor > active;
 
-        // Stops beyond the immediate destination can be queued.
         if (!beforeActive) {
             return true;
         }
 
-        // Require sufficient distance for a new immediate destination.
         double speed = config.elevatorMaxSpeed();
 
         double clearance = config.sensorTolerance()
                 + 2 * DT * speed
-                + speed * speed / (2 * config.elevatorAcceleration());
+                + speed * speed /
+                (2 * config.elevatorAcceleration());
 
         return distance > clearance;
     }
 
+    /**
+     * Add a hall request to the directional queue.
+     */
     boolean addHallStop(int floor, String direction) {
 
-        if (fireRecall || manualOverride || !canPickUp(floor, direction)) {
+        if (fireRecall || manualOverride ||
+                !canPickUp(floor, direction)) {
+
             return false;
         }
 
@@ -229,42 +307,55 @@ public class ElevatorRuntime {
                 ? floor < active
                 : floor > active;
 
-        // Update the immediate destination if necessary.
+        // Retarget the active destination if the new stop
+        // occurs before the current destination.
         if (beforeActive && !cabin.retargetFloor(floor)) {
             return false;
         }
 
-        // Retain all existing destinations.
         pendingStops.add(floor);
 
         return true;
     }
 
+    boolean hasPendingStop(int floor) {
+        return pendingStops.contains(floor);
+    }
+
+    /**
+     * Add a cabin destination to the directional queue.
+     */
     void addCabinStop(int floor) {
 
-        // Validate the requested floor.
-        if (fireRecall || floor < 1 || floor > Simulator.numFloors) {
+        if (fireRecall || manualOverride
+                || floor < 1
+                || floor > Simulator.numFloors) {
+
             return;
         }
 
-        // If the elevator is idle, begin a new trip.
-        if (isAvailable()) {
-            startTrip(floor);
-            return;
-        }
-
-        // Ignore the current floor if the elevator is already stopped there.
         if (cabin.isTravelComplete()
                 && floor == cabin.currentLocation()) {
+
             return;
         }
 
-        // Store the requested floor and prevent duplicates.
+        // Prevent duplicate requests.
         if (!pendingStops.add(floor)) {
             return;
         }
 
-        // Check whether we can update the immediate destination.
+        // Start a trip if the elevator is idle.
+        if (cabin.isTravelComplete()
+                && dwellRemaining <= 0) {
+
+            advanceRoute(DT);
+
+            return;
+        }
+
+        // Check whether the new request should become
+        // the immediate destination.
         if (cabin.isMoving()) {
 
             int active = cabin.destination();
@@ -281,45 +372,50 @@ public class ElevatorRuntime {
         }
     }
 
+    /**
+     * Process the directional destination queue.
+     */
     void advanceRoute(double dt) {
 
-        if(fireRecall){
+        if (fireRecall) {
             advanceFireRecall();
             return;
         }
 
-        // Wait until movement and alignment correction are complete.
+        // Wait until current movement and alignment finish.
         if (!cabin.isTravelComplete()) {
             return;
         }
 
         int current = cabin.currentLocation();
 
-        // Remove the floor we just serviced.
+        // Service the current destination.
         if (pendingStops.remove(current)) {
 
-            // Adopt the passenger's requested direction after pickup.
+            // Adopt the requested direction after pickup.
             if (pickupFloor != null && pickupFloor == current) {
+
                 travelingUp = pickupTravelUp;
                 pickupFloor = null;
             }
 
-            // NEW: Open the doors upon arrival.
             openDoors();
 
-            // Wait for passengers.
             dwellRemaining = DWELL_SECONDS;
+
             return;
         }
 
-        // Allow passengers to enter, exit, and select floors.
+        // Allow passengers time to enter and exit.
         if (dwellRemaining > 0) {
-            dwellRemaining = Math.max(0, dwellRemaining - dt);
+
+            dwellRemaining = Math.max(
+                    0, dwellRemaining - dt);
+
             return;
         }
 
         // No remaining destinations.
-        // Doors remain open while the elevator is idle.
         if (pendingStops.isEmpty()) {
             return;
         }
@@ -328,27 +424,36 @@ public class ElevatorRuntime {
 
         if (travelingUp) {
 
+            // Continue upward while destinations remain above.
             next = pendingStops.higher(current);
 
             if (next == null) {
+
+                // No more upward destinations.
+                // Reverse direction.
                 travelingUp = false;
+
                 next = pendingStops.lower(current);
             }
 
         } else {
 
+            // Continue downward while destinations remain below.
             next = pendingStops.lower(current);
 
             if (next == null) {
+
+                // No more downward destinations.
+                // Reverse direction.
                 travelingUp = true;
+
                 next = pendingStops.higher(current);
             }
         }
 
-        // Travel to the next requested floor.
+        // Travel to the next destination.
         if (next != null) {
 
-            // NEW: Close the doors before departing.
             closeDoors();
 
             cabin.goToFloor(next);
