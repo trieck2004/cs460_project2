@@ -82,7 +82,7 @@ public class ElevatorSimulatorController {
     @FXML
     public void initialize() {
         bus = new SoftwareBus();
-        BuildingConfig config = new BuildingConfig(3.0, 2.0, 0.2, 0.25, 0.75, 1.0,
+        BuildingConfig config = new BuildingConfig(3.0, 2.0, 0.2, 0.25, 0.75, 6.0,
                 0.05, 0.10, 0.5);
 
         // Create all four elevators.
@@ -180,6 +180,7 @@ public class ElevatorSimulatorController {
             return;
         }
 
+        // Add condition to modify destination to stop early.
         selected.cabin.goToFloor(floor);
         messageLabel.setText("Floor " + floor + " requested an elevator (" + direction + "). Assigned Elevator "
                         + selected.id + ".");

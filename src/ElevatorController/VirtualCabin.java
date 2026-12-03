@@ -106,7 +106,7 @@ public class VirtualCabin implements CabinApi {
         );
 
         while (msg != null) {
-            AlignmentMessage alignment = new AlignmentMessage(0, AlignmentMessage.ActiveSensors.NONE).fromBody(msg.body()[0]);
+            AlignmentMessage alignment = new AlignmentMessage(1, AlignmentMessage.ActiveSensors.NONE).fromBody(msg.body()[0]);
             currentSensors = alignment.sensors();
             alignmentFloor = alignment.floor();
 
@@ -184,7 +184,6 @@ public class VirtualCabin implements CabinApi {
 
     private void nudgeTowardDestination() {
         System.out.println("CORRECTING ALIGNMENT: nudging toward destination");
-
         if (direction == Direction.UP) {
             send(MotionCommandMessage.NUDGE_DOWN);
         } else {
