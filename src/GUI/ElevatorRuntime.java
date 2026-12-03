@@ -6,6 +6,9 @@ import common.BuildingConfig;
 import motionMechanics.BusAdapter;
 import motionMechanics.ElevatorMotion;
 import motionMechanics.Simulator;
+import SoftwareBus.Message;
+import messages.Topics;
+import java.util.UUID;
 
 import java.util.TreeSet;
 
@@ -31,7 +34,57 @@ public class ElevatorRuntime {
     private boolean pickupTravelUp;
 
     private boolean doorsOpen = true;
+    private final SoftwareBus bus;
+    private final UUID keyDeviceId;
+    private boolean fireRecall;
+    private boolean manualOverride;
 
+
+    boolean isManualOverride(){
+        return manualOverride;
+    }
+    void pollManualOverride() {
+        Message message;
+        while ((message = bus.getMsg(
+                keyDeviceId, Topics.KEY_STATUS, id)) != null) {
+            if (message.body().length == 0) continue;
+            boolean enabled = message.body()[0] != 0;
+            if (enabled && !manualOverride && !fireRecall) {
+                clearQueuedStops();
+                if (!cabin.isTravelComplete()) {
+                    pendingStops.add(cabin.destination());
+                }
+            }
+            manualOverride = enabled;
+        }
+    }
+
+    private void clearQueuedStops(){
+        pendingStops.clear();
+        pickupFloor = null;
+    }
+
+    void setFireRecall(boolean active){
+        if(fireRecall == active) return;
+        fireRecall = active;
+        clearQueuedStops();
+        dwellRemaining = 0;
+
+        if(!active && !cabin.isTravelComplete()){
+            pendingStops.add(cabin.destination());
+            travelingUp = cabin.destination() > cabin.currentLocation();
+        }
+    }
+
+    private void advanceFireRecall(){
+        if(!cabin.isTravelComplete()) return;
+        if(cabin.currentLocation() == 1){
+            openDoors();
+        } else {
+            closeDoors();
+            cabin.goToFloor(1);
+        }
+    }
     /**
      * Creates and initializes an elevator runtime.
      *
@@ -42,6 +95,9 @@ public class ElevatorRuntime {
     public ElevatorRuntime(int id, SoftwareBus bus, BuildingConfig config) {
         this.id = id;
         this.config = config;
+        this.bus = bus;
+        keyDeviceId = bus.register();
+        bus.subscribe(keyDeviceId, Topics.KEY_STATUS, id);
         simulator = new Simulator(config, 1);
         motion = new ElevatorMotion(simulator);
         adapter = new BusAdapter(bus, motion, id);
@@ -64,7 +120,7 @@ public class ElevatorRuntime {
     }
 
     void startTrip(int floor) {
-        if (!isAvailable()
+        if (fireRecall || !isAvailable()
                 || floor < 1
                 || floor > Simulator.numFloors
                 || floor == cabin.currentLocation()) {
@@ -83,7 +139,7 @@ public class ElevatorRuntime {
 
     void startHallTrip(int floor, String direction) {
 
-        if (!isAvailable()
+        if (fireRecall || manualOverride || !isAvailable()
                 || floor < 1
                 || floor > Simulator.numFloors) {
             return;
@@ -163,7 +219,7 @@ public class ElevatorRuntime {
 
     boolean addHallStop(int floor, String direction) {
 
-        if (!canPickUp(floor, direction)) {
+        if (fireRecall || manualOverride || !canPickUp(floor, direction)) {
             return false;
         }
 
@@ -187,7 +243,7 @@ public class ElevatorRuntime {
     void addCabinStop(int floor) {
 
         // Validate the requested floor.
-        if (floor < 1 || floor > Simulator.numFloors) {
+        if (fireRecall || floor < 1 || floor > Simulator.numFloors) {
             return;
         }
 
@@ -226,6 +282,11 @@ public class ElevatorRuntime {
     }
 
     void advanceRoute(double dt) {
+
+        if(fireRecall){
+            advanceFireRecall();
+            return;
+        }
 
         // Wait until movement and alignment correction are complete.
         if (!cabin.isTravelComplete()) {

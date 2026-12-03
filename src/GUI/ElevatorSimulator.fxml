@@ -167,6 +167,12 @@
                     <Label fx:id="selectedElevatorStatus" text="Status: Idle" />
                     <Label fx:id="selectedElevatorDoor" text="Doors: Closed" />
                 </VBox>
+                <Button fx:id="fireAlarmButton"
+                        onAction="#toggleFireAlarm"
+                        text="Activate Fire Alarm" />
+                <Button fx:id="manualKeyButton"
+                        onAction="#toggleManualKey"
+                        text="Manual Key: OFF"/>
 
                 <Label style="-fx-font-weight: bold;" text="Select Destination" />
                 <GridPane fx:id="floorButtons" hgap="8" vgap="8" />

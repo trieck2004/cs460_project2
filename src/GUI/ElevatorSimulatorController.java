@@ -8,7 +8,10 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import SoftwareBus.SoftwareBus;
-
+import ControlCenter.FireAlarm;
+import SoftwareBus.Message;
+import messages.Topics;
+import java.util.UUID;
 /**
  * Controls the JavaFX elevator simulator interface.
  */
@@ -22,6 +25,8 @@ public class ElevatorSimulatorController {
     private final ElevatorRuntime[] elevators = new ElevatorRuntime[NUM_ELEVATORS];
     private SoftwareBus bus;
     private BuildingConfig config;
+    private FireAlarm fireAlarm;
+    private UUID keyPanelID;
 
     // Used to smoothly interpolate elevator positions between simulation steps.
     private final double[] previousPositions = new double[NUM_ELEVATORS];
@@ -35,6 +40,8 @@ public class ElevatorSimulatorController {
     @FXML private Label selectedElevatorDoor;
     @FXML private Label messageLabel;
     @FXML private GridPane floorButtons;
+    @FXML private Button fireAlarmButton;
+    @FXML private Button manualKeyButton;
 
     @FXML private Label e1Floor1;
     @FXML private Label e1Floor2;
@@ -87,6 +94,8 @@ public class ElevatorSimulatorController {
     @FXML
     public void initialize() {
         bus = new SoftwareBus();
+        fireAlarm = new FireAlarm(bus);
+        keyPanelID = bus.register();
         config = new BuildingConfig(3.0, 2.0, 0.2, 0.25, 0.75, 6.0,
                 0.05, 0.10, 0.5);
 
@@ -182,6 +191,10 @@ public class ElevatorSimulatorController {
      * Handle hall requests.
      */
     private void requestElevator(int floor, String direction) {
+        if(fireAlarm.isFireActive()){
+            messageLabel.setText("Hall calls disabled during fire alarm.");
+            return;
+        }
         ElevatorRuntime selected = findNearestElevator(floor, direction);
 
         if (selected == null) {
@@ -208,6 +221,10 @@ public class ElevatorSimulatorController {
      * Handle cabin destination requests.
      */
     private void requestCabinFloor(int floor) {
+        if(fireAlarm.isFireActive()) {
+            messageLabel.setText("Cabin calls are disabled during a fire alarm.");
+            return;
+        }
         int selectedIndex = elevatorSelector.getSelectionModel().getSelectedIndex();
         if (selectedIndex < 0) {
             return;
@@ -235,7 +252,7 @@ public class ElevatorSimulatorController {
         // First, look for moving elevators already on the same path.
         for (ElevatorRuntime elevator : elevators) {
 
-            if (!elevator.canPickUp(requestedFloor, direction)) {
+            if (elevator.isManualOverride() || !elevator.canPickUp(requestedFloor, direction)){
                 continue;
             }
 
@@ -255,7 +272,7 @@ public class ElevatorSimulatorController {
         // Otherwise, look for an idle elevator.
         for (ElevatorRuntime elevator : elevators) {
 
-            if (!elevator.isAvailable()) {
+            if (elevator.isManualOverride() || !elevator.isAvailable()) {
                 continue;
             }
 
@@ -268,6 +285,45 @@ public class ElevatorSimulatorController {
         }
 
         return best;
+    }
+
+    @FXML
+    private void toggleFireAlarm(){
+        if(fireAlarm.isFireActive()){
+            fireAlarm.resetFire();
+            messageLabel.setText("Fire alarm rest.");
+        } else {
+            fireAlarm.activateFire();
+            messageLabel.setText("Fire alarm active. Recalling elevators to Floor 1.");
+        }
+        syncEmergencyModes();
+        refreshCabinPanel();
+    }
+
+    @FXML
+    private void toggleManualKey(){
+        int index = elevatorSelector.getSelectionModel().getSelectedIndex();
+        if(index < 0 || fireAlarm.isFireActive()) return;
+        ElevatorRuntime selected = elevators[index];
+        boolean enabled = !selected.isManualOverride();
+
+        bus.publish(keyPanelID, new Message(
+                Topics.KEY_STATUS,
+                selected.id,
+                new int[]{enabled ? 1 : 0}));
+        syncEmergencyModes();
+
+        messageLabel.setText("Elevator " + selected.id + " manual key: " + (enabled ? "ON" : "OFF"));
+        refreshCabinPanel();
+    }
+
+    private void syncEmergencyModes(){
+        fireAlarm.pollFireStatus();
+
+        for(ElevatorRuntime elevator : elevators){
+                elevator.setFireRecall(fireAlarm.isFireActive());
+                elevator.pollManualOverride();
+        }
     }
 
 
@@ -314,6 +370,8 @@ public class ElevatorSimulatorController {
      * Advance all four elevator simulations.
      */
     private void updateSimulation() {
+        syncEmergencyModes();
+
         for (int i = 0; i < NUM_ELEVATORS; i++) {
             ElevatorRuntime elevator = elevators[i];
 
@@ -418,12 +476,27 @@ public class ElevatorSimulatorController {
         ElevatorRuntime selected = elevators[selectedIndex];
         selectedElevatorFloor.setText("Current Floor: " + selected.cabin.currentLocation());
 
+        boolean fire = fireAlarm.isFireActive();
+        fireAlarmButton.setText(fire ? "Reset Fire Alarm" : "Activate Fire Alarm");
+
+        manualKeyButton.setText("Manual Key: " + (selected.isManualOverride() ? "ON" : "OFF"));
+
+        manualKeyButton.setDisable(fire);
+        floorButtons.setDisable(fire);
+
         if (selected.isAvailable()) {
             selectedElevatorStatus.setText("Status: Idle");
         } else if (selected.isWaiting()) {
             selectedElevatorStatus.setText("Status: Picking up passengers");
         } else {
             selectedElevatorStatus.setText("Status: Moving");
+        }
+        if (fire){
+            selectedElevatorStatus.setText("Status: Fire alarm - " + (selected.cabin.isTravelComplete() &&
+                    selected.cabin.currentLocation() == 1 ? "Recalled" : "Recalling"));
+        } else if (selected.isManualOverride()){
+            selectedElevatorStatus.setText(selectedElevatorStatus.getText() + " (Manual)");
+
         }
         selectedElevatorDoor.setText(selected.isDoorOpen() ? "Doors: Open" : "Doors: Closed");
     }
