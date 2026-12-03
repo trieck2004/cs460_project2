@@ -173,17 +173,29 @@ public class ElevatorSimulatorController {
      * Handle hall requests.
      */
     private void requestElevator(int floor, String direction) {
-        ElevatorRuntime selected = findNearestElevator(floor);
+
+        ElevatorRuntime selected = findNearestElevator(floor, direction);
 
         if (selected == null) {
-            messageLabel.setText("No available elevators. Please try again.");
+            messageLabel.setText(
+                    "No available elevators. Please try again.");
             return;
         }
 
-        // Add condition to modify destination to stop early.
-        selected.cabin.goToFloor(floor);
-        messageLabel.setText("Floor " + floor + " requested an elevator (" + direction + "). Assigned Elevator "
-                        + selected.id + ".");
+        if (selected.isAvailable()) {
+            selected.startHallTrip(floor, direction);
+        } else {
+            if (!selected.addHallStop(floor, direction)) {
+                messageLabel.setText("Unable to add intermediate stop.");
+                return;
+            }
+        }
+
+        messageLabel.setText(
+                "Floor " + floor
+                        + " requested an elevator (" + direction
+                        + "). Assigned Elevator " + selected.id + ".");
+
         refreshGUI();
     }
 
@@ -192,20 +204,23 @@ public class ElevatorSimulatorController {
      * Handle cabin destination requests.
      */
     private void requestCabinFloor(int floor) {
-        int selectedIndex = elevatorSelector.getSelectionModel().getSelectedIndex();
+
+        int selectedIndex =
+                elevatorSelector.getSelectionModel().getSelectedIndex();
+
         if (selectedIndex < 0) {
             return;
         }
 
         ElevatorRuntime selected = elevators[selectedIndex];
 
-        if (!selected.cabin.isTravelComplete()) {
-            messageLabel.setText("Elevator " + selected.id + " is currently moving.");
-            return;
-        }
+        // Add the requested floor to the elevator's route.
+        selected.addCabinStop(floor);
 
-        selected.cabin.goToFloor(floor);
-        messageLabel.setText("Elevator " + selected.id + " requested Floor " + floor + ".");
+        messageLabel.setText(
+                "Elevator " + selected.id
+                        + " requested Floor " + floor + ".");
+
         refreshGUI();
     }
 
@@ -213,22 +228,49 @@ public class ElevatorSimulatorController {
     /**
      * Find the nearest available elevator.
      */
-    private ElevatorRuntime findNearestElevator(int requestedFloor) {
+
+    private ElevatorRuntime findNearestElevator(
+            int requestedFloor, String direction) {
+
         ElevatorRuntime best = null;
         int bestDistance = Integer.MAX_VALUE;
 
+        // First, look for moving elevators already on the same path.
         for (ElevatorRuntime elevator : elevators) {
-            // Only assign requests to idle elevators.
-            if (!elevator.cabin.isTravelComplete()) {
+
+            if (!elevator.canPickUp(requestedFloor, direction)) {
                 continue;
             }
 
-            int distance = Math.abs(elevator.cabin.currentLocation() - requestedFloor);
+            int distance = Math.abs(
+                    elevator.cabin.currentLocation() - requestedFloor);
+
             if (distance < bestDistance) {
                 bestDistance = distance;
                 best = elevator;
             }
         }
+
+        if (best != null) {
+            return best;
+        }
+
+        // Otherwise, look for an idle elevator.
+        for (ElevatorRuntime elevator : elevators) {
+
+            if (!elevator.isAvailable()) {
+                continue;
+            }
+
+            int distance = Math.abs(
+                    elevator.cabin.currentLocation() - requestedFloor);
+
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = elevator;
+            }
+        }
+
         return best;
     }
 
@@ -237,15 +279,20 @@ public class ElevatorSimulatorController {
      */
     private void updateSimulation() {
         for (ElevatorRuntime elevator : elevators) {
+
             // Advance physical movement.
             elevator.simulator.step(DT);
 
-            // Process movement commands and publish sensor events.
+            // Process movement commands and sensor events.
             elevator.adapter.tick(DT);
 
             // Process cabin alignment and arrival logic.
             elevator.cabin.stopped();
+
+            // Process remaining destinations.
+            elevator.advanceRoute(DT);
         }
+
         refreshGUI();
     }
 
@@ -287,7 +334,13 @@ public class ElevatorSimulatorController {
 
         ElevatorRuntime selected = elevators[selectedIndex];
         selectedElevatorFloor.setText("Current Floor: " + selected.cabin.currentLocation());
-        selectedElevatorStatus.setText("Status: " + (selected.cabin.isTravelComplete() ? "Idle" : "Moving"));
+        if (selected.isAvailable()) {
+            selectedElevatorStatus.setText("Status: Idle");
+        } else if (selected.isWaiting()) {
+            selectedElevatorStatus.setText("Status: Picking up passengers");
+        } else {
+            selectedElevatorStatus.setText("Status: Moving");
+        }
         selectedElevatorDoor.setText("Doors: Not integrated");
     }
 }
